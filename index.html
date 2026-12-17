@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Movie World — অনুমোদিত ও পাবলিক ডোমেইন বাংলা চলচ্চিত্র">
+  <title>Movie World | বাংলা সিনেমা</title>
+  <style>
+    :root{--bg:#0d0e13;--panel:#191b24;--gold:#ffc247;--muted:#aeb2c0}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,"Noto Sans Bengali",sans-serif}
+    header{padding:17px max(5%,calc((100% - 1100px)/2));display:flex;gap:16px;align-items:center;justify-content:space-between;background:#151720;position:sticky;top:0;z-index:2}
+    .logo{font-size:24px;font-weight:800;color:var(--gold);white-space:nowrap}input{width:min(290px,48vw);padding:11px 13px;border:1px solid #363949;border-radius:9px;background:#0e1017;color:white}
+    main{max-width:1100px;margin:auto;padding:22px 18px}.hero{padding:34px 25px;border-radius:16px;background:linear-gradient(115deg,#392616,#171923 70%);border:1px solid #49351f}
+    .hero h1{margin:0 0 8px;color:var(--gold)}.hero p,.muted{color:var(--muted)}
+    .ad{margin:22px 0;padding:22px;text-align:center;border:1px dashed #555b6b;border-radius:10px;color:#aeb2c0;background:#151720}
+    h2{font-size:21px;margin:28px 0 15px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px}
+    .movie{background:var(--panel);border:1px solid #292d3a;border-radius:12px;overflow:hidden}.poster{height:185px;display:grid;place-items:center;background:linear-gradient(145deg,#343847,#171923);font-size:42px}
+    .movie h3{font-size:16px;margin:12px 12px 5px}.movie p{font-size:12px;color:var(--muted);margin:0 12px 12px}
+    button{margin:0 12px 14px;padding:9px 13px;border:0;border-radius:8px;background:var(--gold);font-weight:700;cursor:pointer}
+    #player{display:none;margin-top:28px;padding:18px;background:var(--panel);border-radius:12px}video{width:100%;max-height:500px;background:#000;border-radius:8px}
+    footer{text-align:center;padding:28px 15px;color:var(--muted);border-top:1px solid #252936;margin-top:35px;font-size:13px}
+    @media(max-width:520px){header{flex-wrap:wrap}.logo{font-size:21px}input{width:100%}.poster{height:165px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo">🎬 MOVIE WORLD</div>
+  <input id="search" type="search" placeholder="মুভি খুঁজুন…" aria-label="মুভি খুঁজুন">
+</header>
+<main>
+  <section class="hero">
+    <h1>বাংলা সিনেমার জগতে স্বাগতম!</h1>
+    <p>অনুমোদিত ও পাবলিক ডোমেইন চলচ্চিত্র এক জায়গায় দেখুন।</p>
+  </section>
+
+  <div class="ad">
+    বিজ্ঞাপনের জায়গা<br><small>বিজ্ঞাপন নেটওয়ার্ক অনুমোদন পাওয়ার পর তাদের দেওয়া কোড এখানে বসান।</small>
+  </div>
+
+  <h2>🎞️ সিনেমা সংগ্রহ</h2>
+  <p class="muted">এগুলো নমুনা কার্ড। নিজের বৈধ ভিডিও লিংক যোগ করতে নিচের নির্দেশিকা দেখুন।</p>
+  <section class="grid" id="movies"></section>
+
+  <section id="player">
+    <h2 id="movieTitle">মুভি প্লেয়ার</h2>
+    <video id="video" controls playsinline preload="metadata"></video>
+    <div class="ad">ভিডিওর নিচে বিজ্ঞাপনের জায়গা</div>
+    <button id="closePlayer">বন্ধ করুন</button>
+  </section>
+</main>
+<footer>© <span id="year"></span> Movie World · কেবল অনুমোদিত / পাবলিক ডোমেইন কনটেন্ট</footer>
+
+<script>
+  // প্রতিটি মুভির title এবং বৈধ, সরাসরি MP4/WebM video URL দিন।
+  // খালি URL থাকলে কার্ডে "ভিডিও যোগ করা হয়নি" দেখাবে।
+  const movieList = [
+    { title: "বাংলা পাবলিক ডোমেইন মুভি ১", year: "নমুনা", url: "" },
+    { title: "বাংলা পাবলিক ডোমেইন মুভি ২", year: "নমুনা", url: "" },
+    { title: "বাংলা পাবলিক ডোমেইন মুভি ৩", year: "নমুনা", url: "" }
+  ];
+
+  const grid = document.getElementById("movies");
+  const player = document.getElementById("player");
+  const video = document.getElementById("video");
+
+  function render(list) {
+    grid.replaceChildren();
+    list.forEach((movie) => {
+      const card = document.createElement("article");
+      card.className = "movie";
+      const poster = document.createElement("div");
+      poster.className = "poster";
+      poster.textContent = "🎬";
+      const title = document.createElement("h3");
+      title.textContent = movie.title;
+      const year = document.createElement("p");
+      year.textContent = movie.year || "";
+      const btn = document.createElement("button");
+      btn.textContent = movie.url ? "▶ দেখুন" : "ভিডিও যোগ করা হয়নি";
+      btn.disabled = !movie.url;
+      btn.addEventListener("click", () => playMovie(movie));
+      card.append(poster, title, year, btn);
+      grid.append(card);
+    });
+  }
+
+  function playMovie(movie) {
+    document.getElementById("movieTitle").textContent = movie.title;
+    video.src = movie.url;
+    player.style.display = "block";
+    player.scrollIntoView({behavior:"smooth"});
+    video.play().catch(() => {});
+  }
+
+  function closePlayer() {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    player.style.display = "none";
+  }
+
+  document.getElementById("closePlayer").addEventListener("click", closePlayer);
+  document.getElementById("search").addEventListener("input", (event) => {
+    const q = event.target.value.trim().toLocaleLowerCase("bn");
+    render(movieList.filter(m => m.title.toLocaleLowerCase("bn").includes(q)));
+  });
+  document.getElementById("year").textContent = new Date().getFullYear();
+  render(movieList);
+</script>
+</body>
+</html>
